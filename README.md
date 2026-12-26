@@ -57,6 +57,11 @@ this example cuts off the rest.
 | `extension` |                | `highlight`, `front-matter` or the path of a `.json` file |
 | `version`   | `3.2.1`        | The `@voalc/markdown-studio` version to run              |
 
+## Versions
+
+`@v1` is the version of this Action, not of Markdown Studio. The converter it runs is set by the
+`version` input (default `3.2.1`).
+
 ## Outputs
 
 `result` is the converted text and `path` is a file holding it.
