@@ -1,4 +1,4 @@
-name: Markdown Studio by Voalc
+name: Markdown Studio
 description: Convert Markdown to Slack, Discord, Telegram, WhatsApp, Reddit and other formats.
 author: Voalc
 branding: { icon: file-text, color: blue }
