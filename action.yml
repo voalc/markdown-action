@@ -1,0 +1,38 @@
+name: Markdown Studio by Voalc
+description: Convert Markdown to Slack, Discord, Telegram, WhatsApp, Reddit and other formats.
+author: Voalc
+branding: { icon: file-text, color: blue }
+
+inputs:
+  format: { description: 'Output format, such as slack-blocks or discord', default: slack-blocks }
+  text: { description: Markdown to convert }
+  file: { description: 'Markdown file to convert, used instead of text' }
+  extension: { description: 'Extra extension: highlight, front-matter or a .json file' }
+  version: { description: '@voalc/markdown-studio version', default: '3.2.1' }
+
+outputs:
+  result: { description: The converted text, value: '${{ steps.convert.outputs.result }}' }
+  path: { description: A file holding the result, value: '${{ steps.convert.outputs.path }}' }
+
+runs:
+  using: composite
+  steps:
+    - id: convert
+      shell: bash
+      # Inputs arrive as variables, so text such as a release note is never run as script.
+      env:
+        FORMAT: ${{ inputs.format }}
+        TEXT: ${{ inputs.text }}
+        FILE: ${{ inputs.file }}
+        EXTENSION: ${{ inputs.extension }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        args=("$FORMAT")
+        if [ "$FORMAT" = slack-blocks ]; then args+=(--extension slack-blocks); fi
+        if [ -n "$EXTENSION" ]; then args+=(--extension "$EXTENSION"); fi
+        out=$(mktemp "$RUNNER_TEMP/markdown-studio.XXXXXX")
+        if [ -n "$FILE" ]; then cat -- "$FILE"; else printf '%s' "$TEXT"; fi |
+          npx --yes "@voalc/markdown-studio@$VERSION" "${args[@]}" > "$out"
+        end="END_$(openssl rand -hex 16)"
+        { echo "result<<$end"; cat "$out"; echo; echo "$end"; echo "path=$out"; } >> "$GITHUB_OUTPUT"
